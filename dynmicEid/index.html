@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JUNI - The Ultimate Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/all.min.css">
+    <style>
+        body {
+            background: #020617;
+            margin: 0; overflow: hidden; height: 100vh;
+            display: flex; flex-direction: column; font-family: 'Poppins', sans-serif;
+            position: relative;
+        }
+
+        /* --- 1. DYNAMIC ENTRY BOX (UPGRADED) --- */
+        #entry-layer { 
+            position: fixed; inset: 0; background: #020617; 
+            display: flex; align-items: center; justify-content: center; z-index: 2000; transition: 1.5s; 
+        }
+
+        .portal-wrapper {
+            position: relative;
+            padding: 5px; /* Border ki width */
+            border-radius: 45px;
+            background: linear-gradient(90deg, #ff00c8, #00ffd5, #ffeb3b, #ff00c8);
+            background-size: 300%;
+            animation: borderFlow 3s linear infinite;
+            box-shadow: 0 0 40px rgba(0, 255, 213, 0.3);
+            transition: 0.5s;
+        }
+
+        .portal-wrapper:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 60px rgba(255, 0, 200, 0.6);
+        }
+
+        @keyframes borderFlow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        .juni-portal {
+            background: #020617;
+            padding: 50px 80px;
+            border-radius: 40px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Breathing Glow Text */
+        .glitch-name {
+            font-size: 5.5rem; font-weight: 900; color: white;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            animation: breathingGlow 2.5s ease-in-out infinite, glitch 2s infinite;
+        }
+
+        @keyframes breathingGlow {
+            0%, 100% { text-shadow: 0 0 10px #fff, 0 0 20px #00ffd5; filter: brightness(1); }
+            50% { text-shadow: 0 0 30px #fff, 0 0 50px #ff00c8; filter: brightness(1.5); transform: scale(1.02); }
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: none; opacity: 1; }
+            92% { transform: skew(10deg); opacity: 0.8; }
+            95% { transform: skew(-10deg); color: #ff00c8; }
+        }
+
+        .dynamic-subtext {
+            color: #00ffd5; font-weight: bold; letter-spacing: 3px; font-size: 0.8rem;
+            margin-top: 15px; text-shadow: 0 0 5px #00ffd5;
+        }
+
+        .exit-active { transform: scale(8) rotate(20deg); opacity: 0; filter: blur(20px); pointer-events: none; }
+
+        /* --- REST OF THE PAGE (UNCHANGED BUT INTEGRATED) --- */
+        #main-content { display: none; height: 100vh; width: 100%; flex-direction: column; align-items: center; justify-content: space-around; padding: 20px; opacity: 0; transform: translateY(50px); transition: 1.5s; position: relative; z-index: 10; }
+        #main-content.reveal { opacity: 1; transform: translateY(0); }
+        .glow-border-box { padding: 25px; background: #020617; border-radius: 25px; position: relative; width: 90%; max-width: 400px; overflow: hidden; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.8); transform: scale(0.7); transition: 1.8s; display: none; }
+        .glow-border-box.show { display: block; transform: scale(1); }
+        .glow-border-box::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: conic-gradient(#ff0000, #fffb00, #00ffd5, #7a00ff, #ff0000); animation: rotateB 4s linear infinite; z-index: -1; }
+        .glow-border-box::after { content: ''; position: absolute; inset: 6px; background: #020617; border-radius: 20px; z-index: -1; }
+        .magic-box { width: 160px; height: 140px; background: linear-gradient(45deg, #f59e0b, #ec4899, #3b82f6); border-radius: 25px; border: 4px solid white; animation: boxRotate 8s linear infinite; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .bottom-controls { display: flex; justify-content: space-between; width: 100%; max-width: 450px; gap: 15px; }
+        .five-color-btn { flex: 1; border-radius: 50px; padding: 15px; font-weight: bold; border: 2px solid white; color: white; background: linear-gradient(45deg, #ff0000, #ffeb3b, #4caf50, #2196f3, #9c27b0); background-size: 400% 400%; animation: gradientShift 6s ease infinite; cursor: pointer; font-size: 0.8rem; }
+        #eidiModal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 3000; backdrop-filter: blur(5px); }
+        .modal-box { padding: 30px; background: #0f172a; border-radius: 20px; border: 3px solid #fbbf24; text-align: center; width: 80%; max-width: 300px; animation: slowPop 0.5s; }
+        .eidi-option-btn { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 10px; border: 2px solid white; font-weight: bold; cursor: pointer; color: white; }
+        @keyframes rotateB { 100% { transform: rotate(360deg); } }
+        @keyframes boxRotate { 100% { transform: rotateY(360deg); } }
+        @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .neon-bg-element { position: absolute; font-size: 2rem; opacity: 0.1; animation: neonMove linear infinite; color: #fff; }
+        @keyframes neonMove { 0% { transform: translate(-100%, -100%) rotate(0deg); } 100% { transform: translate(100vh, 100vh) rotate(360deg); } }
+        .side-msg { position: absolute; background: #0f172a; border: 2px solid #fbbf24; padding: 12px; border-radius: 15px; display: none; color: white; z-index: 100; font-size: 0.85rem; box-shadow: 0 0 15px #fbbf24; animation: slowPop 0.5s; text-align: center; }
+        #lMsg { bottom: 110px; left: 20px; } #rMsg { bottom: 110px; right: 20px; }
+    </style>
+</head>
+<body>
+
+    <div id="neonBackground"></div>
+
+    <div id="entry-layer">
+        <div class="portal-wrapper" id="juniBtn" onclick="slowReveal()">
+            <div class="juni-portal">
+                <div class="glitch-name">JUNI</div>
+                <div class="dynamic-subtext" id="statusText">PORTAL READY</div>
+                <div style="color: rgba(255,255,255,0.3); font-size: 0.6rem; margin-top: 15px; letter-spacing: 5px;">Click to come in JUNI Heart</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="eidiModal">
+        <div class="modal-box">
+            <h5 class="text-white mb-4">Target Profile? 🤔</h5>
+            <button class="eidi-option-btn" style="background: #2196f3;" onclick="getSmartEidi('kid')">👶 Junior (400-1k)</button>
+            <button class="eidi-option-btn" style="background: #9c27b0;" onclick="getSmartEidi('uni')">🎓 Friend (1k-3k)</button>
+            <button class="eidi-option-btn" style="background: #ff00c8;" onclick="getSmartEidi('love')">❤️ Love (3k-5k)</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div class="glow-border-box" id="revealBox">
+            <h2 class="fw-bold m-0" style="color: #fbbf24;">✨ EID MUBARAK ✨</h2>
+            <p class="text-white m-0 small">Master Level Unlocked</p>
+        </div>
+
+        <div class="magic-box" onclick="toggleEid()">
+            <div class="box-content">
+                <i class="fa-solid fa-crown mb-1" style="color: #ffeb3b;"></i><br>
+                <span style="font-size: 1.2rem;">Eid MUBARAK</span><br>
+                <span style="font-size: 0.9rem; color: #ffeb3b;">To you bY Juni  Heart</span>
+            </div>
+        </div>
+
+        <div id="lMsg" class="side-msg"></div>
+        <div id="rMsg" class="side-msg"></div>
+
+        <div class="bottom-controls">
+            <button class="five-color-btn" onclick="showWishPop()">Wish Eid 🌙</button>
+            <button class="five-color-btn" onclick="openEidiModal()">Get Eidi 🎁</button>
+        </div>
+    </div>
+
+    <script>
+        // Status Text Rotation
+        const statusTexts = ["PORTAL READY", "MAGIC LOADING...", "JUNI LEVEL MAX", "ACCESS GRANTED?", "CLICK NOW!"];
+        let idx = 0;
+        setInterval(() => {
+            const el = document.getElementById('statusText');
+            if(el) el.innerText = statusTexts[idx];
+            idx = (idx + 1) % statusTexts.length;
+        }, 1200);
+
+        // Neon Background Generation
+        const neonBG = document.getElementById('neonBackground');
+        for(let i=0; i<25; i++) {
+            const el = document.createElement('div');
+            el.classList.add('neon-bg-element');
+            el.innerText = ['JUNI', '🌙', '🔥', '💎'][Math.floor(Math.random()*4)];
+            el.style.top = Math.random()*100 + 'vh';
+            el.style.left = Math.random()*100 + 'vw';
+            el.style.animationDuration = (Math.random()*10 + 10) + 's';
+            neonBG.appendChild(el);
+        }
+
+        function slowReveal() {
+            document.getElementById('juniBtn').classList.add('exit-active');
+            setTimeout(() => {
+                document.getElementById('entry-layer').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('entry-layer').style.visibility = 'hidden';
+                    const main = document.getElementById('main-content');
+                    main.style.display = 'flex';
+                    setTimeout(() => {
+                        main.classList.add('reveal');
+                        document.getElementById('revealBox').classList.add('show');
+                    }, 200);
+                }, 800);
+            }, 600);
+        }
+
+        function toggleEid() { document.getElementById('revealBox').classList.toggle('show'); }
+        function showWishPop() {
+            const l = document.getElementById('lMsg');
+            l.innerText = "🌙 Happy Pro Eid!";
+            l.style.display = 'block'; document.getElementById('rMsg').style.display = 'none';
+            setTimeout(() => { l.style.display = 'none'; }, 2500);
+        }
+        function openEidiModal() { document.getElementById('eidiModal').style.display = 'flex'; }
+        function getSmartEidi(type) {
+            document.getElementById('eidiModal').style.display = 'none';
+            const r = document.getElementById('rMsg');
+            let amount;
+            if(type === 'kid') amount = Math.floor(Math.random()*601)+400;
+            else if(type === 'uni') amount = Math.floor(Math.random()*2001)+1000;
+            else amount = Math.floor(Math.random()*2001)+3000;
+            r.innerText = "Got " + amount + " Eidi! 💸";
+            r.style.display = 'block'; document.getElementById('lMsg').style.display = 'none';
+            setTimeout(() => { r.style.display = 'none'; }, 3500);
+        }
+    </script>
+</body>
+</html>
